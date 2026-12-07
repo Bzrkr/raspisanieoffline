@@ -430,6 +430,26 @@
             return null;
         }
 
+        // Форматирует ФИО преподавателя в коротком виде: Фамилия И.О. ученое звание должность
+        function formatTeacherShort(teacher) {
+            if (!teacher) return '';
+            const lastName = teacher.lastName || '';
+            const firstInitial = teacher.firstName ? teacher.firstName.charAt(0).toUpperCase() + '.' : '';
+            const middleInitial = teacher.middleName ? teacher.middleName.charAt(0).toUpperCase() + '.' : '';
+            const initials = (firstInitial + middleInitial).trim();
+            
+            const parts = [];
+            if (lastName) parts.push(lastName);
+            if (initials) parts.push(initials);
+            
+            const degree = teacher.academicDegree || '';
+            const rank = teacher.rank || '';
+            const titles = [degree, rank].filter(Boolean).join(' ');
+            if (titles) parts.push(titles);
+            
+            return parts.join(' ');
+        }
+
         // Заполняет datalist для групп и преподавателей (позволяет ввод или выбор)
         function fillAnnouncementDatalists() {
             const groupsList = document.getElementById('groups-list');
@@ -952,7 +972,7 @@
                                             endDate: lesson.endLessonDate || null,
                                             dateLesson: lesson.dateLesson || null,
                                             weeks: normalizedWeeks,
-                                            teacher: teacher.fio,
+                                            teacher: teacher.fio || [teacher.lastName, teacher.firstName, teacher.middleName].filter(Boolean).join(' '),
                                             teacherUrlId: teacher.urlId,
                                             groups: lesson.studentGroups?.map(g => g.name) || [],
                                             startTime: lessonStartTime,
@@ -1216,6 +1236,8 @@
                                     ? `<div class="lesson-weeks">Недели: ${lesson.weeks.join(', ')}</div>`
                                     : '';
                                 const resolvedTeacherUrlId = lesson.teacherUrlId || findTeacherUrlIdByFio(lesson.teacher);
+                                const teacherObj = teachersData?.find(t => t.urlId === resolvedTeacherUrlId);
+                                const teacherDisplay = teacherObj ? formatTeacherShort(teacherObj) : (lesson.teacher || '');
                                 const teacherUrl = resolvedTeacherUrlId
                                     ? `https://iis.bsuir.by/schedule/${encodeURIComponent(resolvedTeacherUrlId)}`
                                     : `https://iis.bsuir.by/schedule/`;
@@ -1224,7 +1246,7 @@
                                     ${(periodHtml || weeksHtml) ? `<div class="lesson-meta">${periodHtml}${weeksHtml}</div>` : ''}
                                     <div class="lesson-subject">${lesson.subject || ''}${lesson.type ? ` <span class="lesson-type-inline">(${lesson.type})</span>` : ''}</div>
                                     ${groupsText ? `<div class="lesson-groups">${groupsText}</div>` : ''}
-                                    <div><a href="${teacherUrl}" target="_blank" rel="noopener" class="teacher-link">${lesson.teacher || ''}</a></div>
+                                    <div><a href="${teacherUrl}" target="_blank" rel="noopener" class="teacher-link">${teacherDisplay}</a></div>
                                     ${lesson.note ? `<div class="lesson-note">${lesson.note}</div>` : ''}
                                 `;
                                 // Toggle meta visibility on time click
@@ -1438,6 +1460,8 @@
                                     ? `<div class="mobile-lesson-weeks">Недели: ${lesson.weeks.join(', ')}</div>`
                                     : '';
                                 const resolvedMobileTeacherUrlId = lesson.teacherUrlId || findTeacherUrlIdByFio(lesson.teacher);
+                                const teacherObj = teachersData?.find(t => t.urlId === resolvedMobileTeacherUrlId);
+                                const teacherDisplay = teacherObj ? formatTeacherShort(teacherObj) : (lesson.teacher || '');
                                 const teacherUrl = resolvedMobileTeacherUrlId
                                     ? `https://iis.bsuir.by/schedule/${encodeURIComponent(resolvedMobileTeacherUrlId)}`
                                     : `https://iis.bsuir.by/schedule/`;
@@ -1447,7 +1471,7 @@
                                     ${(periodHtml || weeksHtml) ? `<div class="mobile-lesson-meta">${periodHtml}${weeksHtml}</div>` : ''}
                                     <div class="mobile-lesson-subject">${lesson.subject || ''}${lesson.type ? ` <span class="lesson-type-inline">(${lesson.type})</span>` : ''}</div>
                                     ${groupsText ? `<div class="mobile-lesson-groups">${groupsText}</div>` : ''}
-                                    <div class="mobile-lesson-teacher"><a href="${teacherUrl}" target="_blank" rel="noopener" class="teacher-link">${lesson.teacher || ''}</a></div>
+                                    <div class="mobile-lesson-teacher"><a href="${teacherUrl}" target="_blank" rel="noopener" class="teacher-link">${teacherDisplay}</a></div>
                                     ${lesson.note ? `<div class="mobile-lesson-note">${lesson.note}</div>` : ''}
                                 `;
 

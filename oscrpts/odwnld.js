@@ -102,10 +102,12 @@ async function fetchJson(url) {
                         try {
                             const sc = await fetchJson(`https://iis.bsuir.by/api/v1/employees/schedule/${t.urlId}`);
                             schedulesByTeacher[t.urlId] = sc;
-                            log(`✓ ${t.fio}`);
+                            const fio = t.fio || [t.lastName, t.firstName, t.middleName].filter(Boolean).join(' ');
+                            log(`✓ ${fio}`);
                         } catch (e) {
                             schedulesByTeacher[t.urlId] = { schedules: {}, previousSchedules: {} };
-                            log(`✗ ${t.fio}: ${e.message}`);
+                            const fio = t.fio || [t.lastName, t.firstName, t.middleName].filter(Boolean).join(' ');
+                            log(`✗ ${fio}: ${e.message}`);
                         } finally {
                             done += 1;
                             setProgress(done, total);
